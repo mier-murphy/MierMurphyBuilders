@@ -55,22 +55,13 @@ const StormRecovery = () => {
       </Helmet>
 
       {/* Minimal header */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6">
-          <Link to="/" aria-label="Mier & Murphy Builders home"><img src={logo} alt="Mier & Murphy Builders" width={120} height={100} className="h-12 w-auto md:h-14" /></Link>
-          <div className="flex items-center gap-3">
-            <a href={CAMPAIGN.phoneHref} onClick={() => onPhone("header")} className="hidden items-center gap-2 font-semibold text-foreground hover:text-primary sm:flex"><Phone className="h-4 w-4 text-primary" aria-hidden="true" />{CAMPAIGN.phoneDisplay}</a>
-            <a href="#estimate" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">{estimateCta()}</a>
-          </div>
-        </div>
-      </header>
 
       <div>
         {/* Hero */}
         <section className="relative overflow-hidden bg-dark">
           <img src={STORM_IMAGES.hero} alt="" aria-hidden="true" width={1600} height={900} loading="eager" {...{ fetchpriority: "high" }} className="absolute inset-0 h-full w-full object-cover opacity-60" />
           <div className="absolute inset-0 bg-gradient-to-r from-dark via-dark/85 to-dark/40" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-[1.15fr_1fr]">
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-32 md:px-6 md:pb-24 md:pt-36 lg:grid-cols-[1.15fr_1fr]">
             <div>
               <p className="inline-block rounded-full border border-primary/40 bg-primary/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground">December 2026 | Southern California Storm Recovery</p>
               <h1 className="mt-6 text-sm font-semibold uppercase tracking-wider text-white/70">Storm & Flood Damage Recovery in Thousand Oaks and Ventura County</h1>

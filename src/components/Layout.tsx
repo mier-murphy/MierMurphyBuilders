@@ -8,7 +8,7 @@ const CHAT_WIDGET_ID = "6a4be675af4e62471825701c";
 
 const Layout = () => {
   const location = useLocation();
-  // Campaign landing pages bring their own slim header and mobile call bar.
+  // Campaign landing pages have their own mobile call bar, so the scroll-to-top button is hidden there.
   const isCampaign = location.pathname === "/storm-recovery";
 
   useEffect(() => {
@@ -145,7 +145,7 @@ const Layout = () => {
         Skip to main content
       </a>
 
-      {!isCampaign && <Navbar />}
+      <Navbar />
 
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Outlet />

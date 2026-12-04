@@ -142,6 +142,8 @@ const Navbar = () => {
   // Checks whether a given href matches (or is a parent of) the current path.
   const isPathActive = (href: string) => {
     if (!href || href === "#") return false;
+    // "/" would otherwise match every page, so Home is only active on the homepage.
+    if (href === "/") return location.pathname === "/";
     return (
       location.pathname === href ||
       location.pathname.startsWith(href.replace(/\/$/, "") + "/")
