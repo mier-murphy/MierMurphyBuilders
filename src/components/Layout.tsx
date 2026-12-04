@@ -8,6 +8,8 @@ const CHAT_WIDGET_ID = "6a4be675af4e62471825701c";
 
 const Layout = () => {
   const location = useLocation();
+  // Campaign landing pages bring their own slim header and mobile call bar.
+  const isCampaign = location.pathname === "/storm-recovery";
 
   useEffect(() => {
     if ("scrollRestoration" in window.history) {
@@ -143,7 +145,7 @@ const Layout = () => {
         Skip to main content
       </a>
 
-      <Navbar />
+      {!isCampaign && <Navbar />}
 
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Outlet />
@@ -151,7 +153,7 @@ const Layout = () => {
 
       <Footer />
 
-      <ScrollToTopButton />
+      {!isCampaign && <ScrollToTopButton />}
     </div>
   );
 };

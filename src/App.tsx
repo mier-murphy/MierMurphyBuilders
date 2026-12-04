@@ -226,6 +226,15 @@ export const routes: RouteRecord[] = [
           },
 
           {
+            // Storm campaign landing page (own header, no main navigation).
+            path: "storm-recovery",
+            lazy: () =>
+              import("./pages/StormRecovery").then((m) => ({
+                Component: m.default,
+              })),
+          },
+
+          {
             path: "thank-you",
             lazy: () =>
               import("./pages/ThankYou").then((m) => ({
