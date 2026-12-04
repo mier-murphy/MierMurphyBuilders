@@ -1,5 +1,7 @@
 import { ACTIONS, ROOMS, SAFETY_OPTIONS, SOURCE_OPTIONS, WHEN_OPTIONS, type Inspection } from "./inspector.js";
 
+const UNKNOWN_SOURCE = "Unknown source";
+
 /**
  * Shared between the page and the /api/storm-dossier endpoint.
  * The endpoint rebuilds the dossier from these validated choices, so the
@@ -35,7 +37,12 @@ export function sanitizeInspection(input: unknown): Inspection {
   }
   return {
     safety: pickMany(raw.safety, SAFETY_OPTIONS),
-    source: pick(raw.source, SOURCE_OPTIONS),
+    sources: (() => {
+      // Accept the older single "source" field too.
+      const list = pickMany(Array.isArray(raw.sources) ? raw.sources : [raw.source], SOURCE_OPTIONS);
+      // "Unknown source" cannot be combined with a known source.
+      return list.length > 1 ? list.filter((s) => s !== UNKNOWN_SOURCE) : list;
+    })(),
     when: pick(raw.when, WHEN_OPTIONS),
     rooms,
     actions: pickMany(raw.actions, ACTIONS.map((a) => a.id)),

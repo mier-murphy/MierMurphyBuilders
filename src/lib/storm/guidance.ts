@@ -22,17 +22,17 @@ export const CONTRACTOR_CHECKLIST = [
 ];
 export function dryingContext(when: string) {
   if (!when) return 'Timing not provided yet';
-  if (when === 'Within the last 24 hours') return 'Recently noticed — act promptly';
-  if (when === '1–2 days ago') return 'Noticed 1–2 days ago — arrange drying assessment now';
-  if (when === 'Unsure') return 'Exposure time unknown — do not assume materials are dry';
-  return 'Noticed over 48 hours ago — check for lingering moisture';
+  if (when === 'Within the last 24 hours') return 'Recently noticed: act promptly';
+  if (when === '1–2 days ago') return 'Noticed 1–2 days ago: arrange a drying assessment now';
+  if (when === 'Unsure') return 'Exposure time unknown: do not assume materials are dry';
+  return 'Noticed over 48 hours ago: check for lingering moisture';
 }
 export function waterContext(a: Answers) {
-  if (a.source === 'Floodwater' || a.safety.includes('Potentially contaminated floodwater or sewage')) return { caution: true, title: 'Potentially contaminated water', text: 'Avoid contact and do not use household fans to spread contaminated moisture. Have trained professionals assess cleanup. A formal restoration water category requires an on-site assessment.' };
+  if (a.sources.includes('Floodwater') || a.safety.includes('Potentially contaminated floodwater or sewage')) return { caution: true, title: 'Potentially contaminated water', text: 'Avoid contact and do not use household fans to spread contaminated moisture. Have trained professionals assess cleanup. A formal restoration water category requires an on-site assessment.' };
   return { caution: false, title: 'Water quality is unconfirmed', text: 'Rain can pick up contaminants as it passes through roofs, walls or soil. Appearance alone cannot establish that water is clean or assign a restoration category.' };
 }
 export function contextualTip(key: string, a: Answers) {
-  if (key === 'source' && a.source) return a.source === 'Floodwater' ? waterContext(a).text : 'Record where water appeared first. Do not climb onto a wet roof or enter a crawlspace to investigate.';
+  if (key === 'source' && a.sources.length) return a.sources.includes('Floodwater') ? waterContext(a).text : 'Record where water appeared first. Do not climb onto a wet roof or enter a crawlspace to investigate.';
   if (key === 'when' && a.when) return 'EPA recommends drying wet materials within 24–48 hours where safe and feasible. This is a prevention goal, not a countdown or a guarantee: discovery time may differ from exposure time.';
   if (key === 'areas' && a.areas.length) return 'Photograph each affected room from a safe location. Water can travel behind finishes, so a dry-looking surface does not rule out hidden moisture.';
   if (key === 'signs' && a.signs.length) return a.signs.includes('Visible mold-like growth') || a.signs.includes('Musty odor') ? 'Do not disturb suspected mold or direct fans at it. Avoid masking odors or painting over damp materials; arrange an evaluation.' : 'Record changes with dated photos. Do not cut open walls, puncture ceilings or remove flooring to investigate.';
@@ -57,7 +57,7 @@ export function buildRecoveryPlan(a: Answers) {
   if (a.areas.some(x => ['Walls', 'Ceilings', 'Kitchen', 'Bathroom', 'Multiple rooms'].includes(x))) materials.push({ title: 'Drywall, ceilings & insulation', text: 'Ask whether cavity moisture and insulation need evaluation. Soft, sagging, contaminated or persistently wet materials may need removal by professionals; there is no universal cut-height rule.' });
   if (a.areas.some(x => ['Flooring', 'Kitchen', 'Bathroom', 'Multiple rooms'].includes(x))) materials.push({ title: 'Flooring, carpet & subfloor', text: 'Ask for moisture readings below the visible surface. Salvage depends on material, water quality and exposure. Flood-contaminated carpet and padding generally require disposal; wood needs individual assessment, not a promised drying deadline.' });
   if (a.areas.some(x => ['Garage', 'Foundation or crawlspace'].includes(x))) materials.push({ title: 'Garage, foundation & crawlspace', text: 'Do not enter flooded crawlspaces. Ask a qualified professional to evaluate drainage, trapped moisture, insulation and any structural concerns.' });
-  if (a.source === 'Roof or ceiling leak' || a.source === 'Walls, windows or doors') materials.push({ title: 'Roof, windows & entry points', text: 'Ask for the leak source to be identified and repaired before finishes are restored. Do not climb onto roofs or use ladders in storm conditions.' });
+  if (a.sources.includes('Roof or ceiling leak') || a.sources.includes('Walls, windows or doors')) materials.push({ title: 'Roof, windows & entry points', text: 'Ask for the leak source to be identified and repaired before finishes are restored. Do not climb onto roofs or use ladders in storm conditions.' });
   if (!materials.length) materials.push({ title: 'Affected building materials', text: 'Request a room-by-room moisture evaluation. An inspection is needed to decide what can be dried, repaired or replaced.' });
   return { category: categorize(a), hazards, water, priorities, timeline, materials, drying: dryingContext(a.when) };
 }

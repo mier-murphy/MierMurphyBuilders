@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildDossier, toAnswers, emptyInspection, ACTIONS } from './inspector';
 
-const base = { ...emptyInspection, safety: ['None noticed'], source: 'Roof or ceiling leak', when: '1–2 days ago' };
+const base = { ...emptyInspection, safety: ['None noticed'], sources: ['Roof or ceiling leak'], when: '1–2 days ago' };
 
 describe('recovery command center', () => {
   it('a reported hazard always comes first, whatever the rooms show', () => {

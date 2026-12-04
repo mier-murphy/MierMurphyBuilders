@@ -1,5 +1,5 @@
 export type Answers = {
-  source: string;
+  sources: string[];
   when: string;
   areas: string[];
   signs: string[];
@@ -15,7 +15,7 @@ export const QUESTIONS = [
   { key: "safety", title: "Are there any potential safety concerns?", multi: true, options: ["Water near electrical outlets or equipment", "Sagging ceilings or structural damage", "Potentially contaminated floodwater or sewage", "Gas odor", "None noticed", "Unsure"] },
 ] as const;
 
-const EXCLUSIVE: Record<string, string> = { signs: "No visible signs", safety: "None noticed" };
+const EXCLUSIVE: Record<string, string> = { signs: "No visible signs", safety: "None noticed", sources: "Unknown source" };
 
 /** Toggle a multi-select option, keeping the "none" option mutually exclusive. */
 export function toggleOption(key: string, current: string[], option: string): string[] {
@@ -45,16 +45,16 @@ export function hazardsIn(safety: string[]) {
 export function categorize(a: Answers): Category {
   if (hazardsIn(a.safety).length) return "Immediate Safety Concern";
   const recent = a.when === "Within the last 24 hours" || a.when === "1–2 days ago";
-  const severe = a.source === "Floodwater" || a.signs.includes("Standing water") || a.signs.includes("Visible mold-like growth") || a.areas.includes("Multiple rooms");
+  const severe = a.sources.includes("Floodwater") || a.signs.includes("Standing water") || a.signs.includes("Visible mold-like growth") || a.areas.includes("Multiple rooms");
   if (severe || (recent && a.signs.some((s) => s !== "No visible signs" && s !== "Unsure"))) return "Prompt Professional Assessment Recommended";
   const hidden = ["Damp walls", "Musty odor", "Bubbling paint", "Ceiling stains", "Warped flooring"];
-  if (a.signs.some((s) => hidden.includes(s)) || a.source === "Unknown source") return "Potential Hidden Moisture Concern";
+  if (a.signs.some((s) => hidden.includes(s)) || a.sources.includes("Unknown source")) return "Potential Hidden Moisture Concern";
   return "Document and Arrange Evaluation";
 }
 
 export const RECOMMENDATION: Record<Category, string> = {
   "Immediate Safety Concern": "You reported a potential hazard. Stay away from affected areas and contact emergency services or the appropriate qualified professional before anything else. Once the area is safe, arrange a professional assessment.",
-  "Prompt Professional Assessment Recommended": "Your answers suggest significant water exposure. Drying wet materials promptly—ideally within 24–48 hours where safe and feasible—can help reduce mold growth. Arrange a professional assessment soon.",
+  "Prompt Professional Assessment Recommended": "Your answers suggest significant water exposure. Drying wet materials promptly, ideally within 24–48 hours where safe and feasible, can help reduce mold growth. Arrange a professional assessment soon.",
   "Potential Hidden Moisture Concern": "The signs you described can indicate moisture inside walls, ceilings or floors that isn't fully visible. A moisture evaluation can locate it before it causes further damage.",
   "Document and Arrange Evaluation": "Keep documenting what you observe and arrange an evaluation. Storm water can affect materials before signs appear, so a check is a sensible next step.",
 };

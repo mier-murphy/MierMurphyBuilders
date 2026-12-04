@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { categorize, toggleOption, isValidZip, type Answers } from "./assessment";
 
-const base: Answers = { source: "Other", when: "More than a week ago", areas: ["Garage"], signs: ["No visible signs"], safety: ["None noticed"], zip: "91360" };
+const base: Answers = { sources: ["Other"], when: "More than a week ago", areas: ["Garage"], signs: ["No visible signs"], safety: ["None noticed"], zip: "91360" };
 
 describe("storm assessment", () => {
   it("safety hazards override everything", () => {
-    expect(categorize({ ...base, source: "Floodwater", signs: ["Standing water"], safety: ["Gas odor"] })).toBe("Immediate Safety Concern");
+    expect(categorize({ ...base, sources: ["Floodwater"], signs: ["Standing water"], safety: ["Gas odor"] })).toBe("Immediate Safety Concern");
   });
   it("floodwater → prompt assessment", () => {
-    expect(categorize({ ...base, source: "Floodwater" })).toBe("Prompt Professional Assessment Recommended");
+    expect(categorize({ ...base, sources: ["Floodwater"] })).toBe("Prompt Professional Assessment Recommended");
   });
   it("musty odor → hidden moisture", () => {
     expect(categorize({ ...base, signs: ["Musty odor"] })).toBe("Potential Hidden Moisture Concern");

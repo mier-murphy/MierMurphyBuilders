@@ -54,7 +54,7 @@ export async function buildReportPdf(name: string, a: Answers, cat: Category, te
   head(cat);para(RECOMMENDATION[cat]);
   if(p.hazards.length){head('Immediate safety guidance');p.hazards.forEach(h=>para(SAFETY_GUIDANCE[h]));}
   head('What you reported');
-  para(`Water source: ${a.source}\nFirst noticed: ${a.when}\nAffected areas: ${a.areas.join(', ')}\nWarning signs: ${a.signs.join(', ')}\nSafety concerns: ${a.safety.join(', ')}`);
+  para(`Water source: ${a.sources.join(', ') || 'Not given'}\nFirst noticed: ${a.when || 'Not given'}\nAffected areas: ${a.areas.join(', ')}\nWarning signs: ${a.signs.join(', ')}\nSafety concerns: ${a.safety.join(', ')}`);
   head('Your first priorities');p.priorities.forEach((x,i)=>para(`${i+1}. ${x.title}: ${x.detail}`));
   para('Based on your answers only. Not an inspection, diagnosis, safety clearance, formal water classification, insurance determination or repair estimate.',9);
   if(extra?.warnings.length){head('Fix these early mistakes');extra.warnings.forEach(w=>para(`${w.label}: ${w.warning} ${w.fix}`));}

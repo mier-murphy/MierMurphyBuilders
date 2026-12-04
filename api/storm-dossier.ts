@@ -189,7 +189,7 @@ export async function POST(request: Request) {
         `Phone: ${contact.phone || "-"}`,
         `Where they stand: ${dossier.category}`,
         `Safety concerns: ${inspection.safety.join(", ")}`,
-        `Water source: ${inspection.source || "-"}`,
+        `Water source: ${inspection.sources.join(", ") || "-"}`,
         `First noticed: ${inspection.when || "-"}`,
         `Rooms: ${dossier.rooms.map((r) => `${r.label} (${r.seen.join(", ") || "marked"})`).join("; ") || "-"}`,
         `Early mistakes: ${dossier.warnings.map((w) => w.label).join(", ") || "-"}`,

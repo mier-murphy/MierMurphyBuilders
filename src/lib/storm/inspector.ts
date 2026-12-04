@@ -2,8 +2,8 @@ import { categorize, hazardsIn, QUESTIONS, type Answers, type Category } from '.
 import { buildRecoveryPlan, CONTRACTOR_CHECKLIST } from './guidance.js';
 
 /** Command-center state: hazards first, then context, rooms walked and actions already taken. */
-export type Inspection = { safety: string[]; source: string; when: string; rooms: Record<string, string[]>; actions: string[] };
-export const emptyInspection: Inspection = { safety: [], source: '', when: '', rooms: {}, actions: [] };
+export type Inspection = { safety: string[]; sources: string[]; when: string; rooms: Record<string, string[]>; actions: string[] };
+export const emptyInspection: Inspection = { safety: [], sources: [], when: '', rooms: {}, actions: [] };
 
 export type Room = { id: string; label: string; areas: string[]; symptoms: string[]; hidden: string; shots: string[] };
 
@@ -28,7 +28,7 @@ export const ROOMS: Room[] = [
     shots: ['Crawlspace vents and access from outside only', 'Foundation cracks or seepage lines', 'Floors above that feel soft or uneven'] },
   { id: 'exterior', label: 'Roof, windows & doors', areas: ['Walls'], symptoms: ['Missing or lifted shingles', 'Leaking window or door frame', 'Water pooling against the house', 'Overflowing gutters'],
     hidden: 'Entry points must be fixed before inside repairs, or the same damage comes back with the next storm.',
-    shots: ['Roof from the ground or a window — never climb up', 'Window and door frames where water came in', 'Gutters, downspouts and where water pools'] },
+    shots: ['Roof from the ground or a window (never climb up)', 'Window and door frames where water came in', 'Gutters, downspouts and where water pools'] },
 ];
 
 export const SYMPTOM_INSIGHT: Record<string, string> = {
@@ -79,7 +79,7 @@ export function toAnswers(s: Inspection): Answers {
   const areas = [...new Set(ids.flatMap(id => ROOMS.find(r => r.id === id)?.areas ?? []))];
   if (ids.length > 1) areas.push('Multiple rooms');
   const signs = [...new Set(ids.flatMap(id => s.rooms[id]))];
-  return { safety: s.safety, source: s.source, when: s.when, areas, signs: signs.length ? signs : ['No visible signs'], zip: '' };
+  return { safety: s.safety, sources: s.sources, when: s.when, areas, signs: signs.length ? signs : ['No visible signs'], zip: '' };
 }
 
 export function timelineStage(when: string) {
@@ -96,7 +96,7 @@ export function buildDossier(s: Inspection) {
   const rooms = ROOMS.filter(r => s.rooms[r.id]).map(r => ({ ...r, seen: s.rooms[r.id], insights: s.rooms[r.id].map(x => ({ symptom: x, text: SYMPTOM_INSIGHT[x] })) }));
   const warnings = ACTIONS.filter(a => s.actions.includes(a.id));
   const questions = [...CONTRACTOR_CHECKLIST, ...rooms.map(r => ROOM_QUESTIONS[r.id]).filter(Boolean)];
-  if (s.source === 'Floodwater' || s.safety.includes('Potentially contaminated floodwater or sewage')) questions.push('How will contaminated materials be removed and disposed of, and who on your crew is trained for it?');
+  if (s.sources.includes('Floodwater') || s.safety.includes('Potentially contaminated floodwater or sewage')) questions.push('How will contaminated materials be removed and disposed of, and who on your crew is trained for it?');
   if (answers.signs.includes('Visible mold-like growth') || answers.signs.includes('Musty odor')) questions.push('Will you recommend an independent evaluation before and after any mold removal?');
   const shots = rooms.flatMap(r => r.shots.map((t, i) => ({ id: `${r.id}:${i}`, room: r.label, text: t })));
   return { answers, category, plan, hazards: hazardsIn(s.safety), rooms, warnings, questions, shots, stage: timelineStage(s.when) };
